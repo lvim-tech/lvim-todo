@@ -1,0 +1,78 @@
+*lvim-todo.txt*  TODO / FIXME / BUG comments: signs, jumps and a project list
+
+==============================================================================
+CONTENTS                                                    *lvim-todo-contents*
+
+  1. Introduction ........................... |lvim-todo|
+  2. Commands ............................... |lvim-todo-commands|
+  3. Configuration .......................... |lvim-todo-config|
+  4. Highlight groups ....................... |lvim-todo-highlights|
+
+==============================================================================
+1. INTRODUCTION                                                      *lvim-todo*
+
+A keyword written in capitals, followed by a colon (`TODO:` or `TODO(name):`)
+and standing inside a comment gets a sign in the gutter and its kind's colour.
+Needs lvim-utils, lvim-fuzzy-picker and ripgrep.
+
+Kinds: FIX (FIXME, BUG), TODO, HACK, WARN (WARNING), PERF (OPTIM, PERFORMANCE,
+OPTIMIZE), NOTE (INFO), TEST (TESTING, PASSED, FAILED).
+
+==============================================================================
+2. COMMANDS                                                 *lvim-todo-commands*
+
+                                                                     *:LvimTodo*
+:LvimTodo [search] [{kind}]   List the keywords of the working directory in
+                              lvim-picker, a filter button per kind.
+:LvimTodo next [{kind}]       Jump to the next one in the buffer.
+:LvimTodo prev [{kind}]       Jump to the previous one.
+:LvimTodo toggle              Hide / show the marks.
+:LvimTodo refresh             Read the open buffers again.
+
+The default keys `]t` / `[t` replace the built-in |:tnext| / |:tprevious| ones;
+set `mappings.next` / `mappings.prev` to false to keep those.
+
+==============================================================================
+3. CONFIGURATION                                              *lvim-todo-config*
+
+>lua
+    require("lvim-todo").setup({
+        -- A kind is matched as `WORD:` or `WORD(name):`, the word in capitals exactly as written here.
+        keywords = {
+            FIX = { icon = "\u{f188}", color = "red", alt = { "FIXME", "BUG" } },
+            TODO = { icon = "\u{f00c}", color = "blue", alt = {} },
+            HACK = { icon = "\u{f490}", color = "red", alt = {} },
+            WARN = { icon = "\u{f071}", color = "orange", alt = { "WARNING" } },
+            PERF = { icon = "\u{f0520}", color = "orange", alt = { "OPTIM", "PERFORMANCE", "OPTIMIZE" } },
+            NOTE = { icon = "\u{f082e}", color = "blue", alt = { "INFO" } },
+            TEST = { icon = "\u{f45e}", color = "cyan", alt = { "TESTING", "PASSED", "FAILED" } },
+        },
+        order = { "FIX", "TODO", "HACK", "WARN", "PERF", "NOTE", "TEST" },
+        signs = true,
+        sign_priority = 8,
+        highlight = { keyword = true, text = true },
+        -- Inside comments only: by the treesitter tree where the buffer has a parser, else by the syntax group or a
+        -- comment marker earlier on the line.
+        comments_only = true,
+        debounce = 150,
+        max_lines = 20000,
+        exclude = { filetype = {} },
+        -- `:LvimTodo` — ripgrep over the working directory, shown in lvim-picker.
+        search = {
+            command = "rg",
+            args = { "--vimgrep", "--no-heading", "--color=never", "--hidden", "--glob=!.git" },
+            layout = nil, -- "area" | "float" | "bottom"; nil follows lvim-picker
+            max_filesize = 1024 * 1024, -- bytes; a bigger file is listed by its comment markers, not parsed
+        },
+        -- Jump to the next / previous keyword of the buffer; `false` leaves the key alone.
+        mappings = { next = "]t", prev = "[t" },
+    })
+<
+==============================================================================
+4. HIGHLIGHT GROUPS                                       *lvim-todo-highlights*
+
+LvimTodoSign{KIND}   the sign
+LvimTodoWord{KIND}   the word and its colon
+LvimTodoText{KIND}   the rest of the line
+
+ vim:tw=78:ts=8:ft=help:norl:
