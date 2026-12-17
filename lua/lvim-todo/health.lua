@@ -11,10 +11,10 @@ function M.check()
     local health = vim.health
     health.start("lvim-todo")
 
-    if vim.fn.has("nvim-0.12") == 1 then
-        health.ok("Neovim >= 0.12")
+    if vim.fn.has("nvim-0.13") == 1 then
+        health.ok("Neovim >= 0.13")
     else
-        health.error("Neovim >= 0.12 is required")
+        health.error("Neovim >= 0.13 is required")
     end
     for _, mod in ipairs({ "lvim-utils.utils", "lvim-picker" }) do
         if pcall(require, mod) then

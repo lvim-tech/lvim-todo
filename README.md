@@ -12,7 +12,7 @@ marker earlier on the line. A `"TODO: …"` in a string is left alone.
 
 ## Requirements
 
-- Neovim **>= 0.12**
+- Neovim **>= 0.13**
 - [lvim-utils](https://github.com/lvim-tech/lvim-utils)
 - [lvim-fuzzy-picker](https://github.com/lvim-tech/lvim-fuzzy-picker) (the list)
 - [ripgrep](https://github.com/BurntSushi/ripgrep) (the search)
